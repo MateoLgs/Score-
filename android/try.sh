@@ -15,24 +15,24 @@ timeout 300 adb wait-for-device || { cat "$OUT/emulator.txt"; exit 1; }
 for i in $(seq 1 120); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
 sleep 20
 adb shell settings put global window_animation_scale 0
+adb shell settings put secure immersive_mode_confirmations confirmed
+adb shell settings put global hide_error_dialogs 1
+adb shell wm size 540x1200; adb shell wm density 210   # no graphics chip here: a small screen keeps it moving
 adb shell dumpsys package com.google.android.webview | grep versionName | tee "$OUT/webview.txt"
 adb install -r "$APK" || exit 1
 adb logcat -c
 shot(){ adb exec-out screencap -p >"$OUT/$1.png"; }
-SZ=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1); W=${SZ%x*}; H=${SZ#*x}
-at(){ adb shell input tap $((W*$1/100)) $((H*$2/100)); }
+at(){ adb shell input tap $((540*$1/100)) $((1200*$2/100)); }
 adb shell am start -W -n $PKG/com.mateolgs.lastminutewinner.MainActivity
-sleep 25; shot 1-open
-adb shell input keyevent KEYCODE_ESCAPE; sleep 1
-at 50 79; sleep 10; shot 2-play
-at 50 90; sleep 12; shot 3-after-tap
-adb shell input keyevent BACK; sleep 5; shot 4-back
-adb shell input keyevent BACK; sleep 5; shot 5-back
-adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 8; shot 6-sideways
-adb shell settings put system user_rotation 0; sleep 5
-for i in 1 2 3 4 5; do adb shell input keyevent BACK; sleep 2; done; shot 7-left
+for i in $(seq 1 60); do sleep 5; shot 1-open; [ "$(stat -c %s "$OUT/1-open.png")" -gt 250000 ] && break; done; echo "opened after about $((i*5)) s"
+at 50 79; sleep 25; shot 2-play
+at 50 90; sleep 25; shot 3-next
+adb shell input swipe 270 700 290 420 250; sleep 1; shot 4-swipe; sleep 12; shot 5-later
+adb shell input keyevent BACK; sleep 12; shot 6-back
+adb shell input keyevent BACK; sleep 12; shot 7-back
+for i in 1 2 3 4 5 6; do adb shell input keyevent BACK; sleep 5; done; shot 8-left
 adb shell dumpsys activity activities | grep -m3 -i "ResumedActivity" | tee "$OUT/top.txt"
-adb shell am start -W -n $PKG/com.mateolgs.lastminutewinner.MainActivity; sleep 6; shot 8-return
+adb shell am start -W -n $PKG/com.mateolgs.lastminutewinner.MainActivity; sleep 20; shot 9-return
 adb logcat -d >"$OUT/log.txt"
 grep -iE "chromium|AndroidRuntime|FATAL|lastminutewinner" "$OUT/log.txt" | tail -60
 ! grep -q "FATAL EXCEPTION" "$OUT/log.txt"

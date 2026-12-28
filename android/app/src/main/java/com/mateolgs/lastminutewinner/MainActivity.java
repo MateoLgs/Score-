@@ -132,7 +132,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT < 30) return;
         float d = getResources().getDisplayMetrics().density;
         web.evaluateJavascript(String.format(Locale.ROOT,
-                "(s=>{s.setProperty('--top','%.1fpx');s.setProperty('--bot','%.1fpx')})(document.documentElement.style)",
+                "(d=>{if(!d)return;d.style.setProperty('--top','%.1fpx');d.style.setProperty('--bot','%.1fpx')})(document.documentElement)",
                 top / d, bottom / d), null);
     }
 
