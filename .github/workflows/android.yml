@@ -20,15 +20,45 @@ jobs:
       - name: Build the test version and the store version
         working-directory: android
         env: { VERSION_CODE: "${{ github.run_number }}" }
-        run: gradle --no-daemon lintRelease assembleTryout bundleRelease
+        run: |
+          gradle --no-daemon lintRelease assembleTryout bundleRelease || { cat app/build/intermediates/lint_intermediate_text_report/release/lintReportRelease/lint-results-release.txt; exit 1; }
+          mkdir -p out
+          cp app/build/outputs/apk/tryout/*.apk out/last-minute-winner-test.apk
+          cp app/build/outputs/bundle/release/*.aab out/last-minute-winner-store-unsigned.aab
+          grep -E "Warning:|Error:" app/build/reports/lint-results-release.txt || true
+          ls -la out
       - uses: actions/upload-artifact@v4
-        with:
-          name: app
-          if-no-files-found: error
-          path: |
-            android/app/build/outputs/apk/tryout/*.apk
-            android/app/build/outputs/bundle/release/*.aab
-            android/app/build/reports/lint-results-release.txt
+        with: { name: app, path: android/out, if-no-files-found: error }
+
+  # Starts the app on a simulated Android 16 phone: does it open, draw, answer a finger and the back button?
+  try:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: app, path: app }
+      - name: Try it on a simulated phone
+        timeout-minutes: 25
+        run: bash android/try.sh app/last-minute-winner-test.apk
       - uses: actions/upload-artifact@v4
-        if: failure()
-        with: { name: reports, path: "android/app/build/reports/**" }
+        if: always()
+        with: { name: try, path: try }
+
+  # A page with the newest test version, easy to open on a phone.
+  release:
+    needs: [build, try]
+    if: always() && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: app, path: app }
+      - uses: actions/download-artifact@v4
+        with: { name: try, path: try }
+        continue-on-error: true
+      - env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          (cd try 2>/dev/null && zip -qr ../app/try.zip .) || true
+          gh release view test >/dev/null 2>&1 || gh release create test --prerelease --title "Test version" --notes "The newest build. On an Android phone, download the APK and open it. The AAB is the store version before signing."
+          gh release upload test app/* --clobber

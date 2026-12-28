@@ -1,5 +1,6 @@
 package com.mateolgs.lastminutewinner;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ContentValues;
@@ -59,6 +60,7 @@ public class MainActivity extends Activity {
         open();
     }
 
+    @SuppressLint("SetJavaScriptEnabled") // only the app's own page runs here
     private void open() {
         WebViewAssetLoader files = new WebViewAssetLoader.Builder()
                 .addPathHandler("/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
@@ -158,6 +160,8 @@ public class MainActivity extends Activity {
         });
     }
 
+    // Android 12 and older. Newer versions call back() through the dispatcher above.
+    @SuppressLint("GestureBackNavigation")
     @Override
     public void onBackPressed() {
         back();
