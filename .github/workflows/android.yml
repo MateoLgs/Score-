@@ -1,7 +1,7 @@
 name: Android app
 on:
   push:
-    branches: [main]
+    branches: [main, work]
     paths: ["android/**", "play/**", ".github/workflows/android.yml"]
   workflow_dispatch:
 permissions:
@@ -46,3 +46,21 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: try, path: try }
+
+  # The newest files, on the branch "builds": one commit, replaced every time.
+  keep:
+    needs: [build, try]
+    if: always() && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: app, path: out }
+      - uses: actions/download-artifact@v4
+        with: { name: try, path: out/try }
+        continue-on-error: true
+      - run: |
+          git checkout --orphan builds && git rm -rfq --cached . && git add -f out
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Build ${{ github.run_number }} of ${{ github.sha }}"
+          git push -f origin builds

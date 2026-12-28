@@ -40,6 +40,8 @@ public class MainActivity extends Activity {
     private static final String START = "https://" + HOST + "/index.html";
     private WebView web;
     private float top, bottom;
+    private Shop shop;
+    private Ads ads;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -57,7 +59,14 @@ public class MainActivity extends Activity {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                     OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
         }
+        shop = new Shop(this, this::tell);
+        ads = new Ads(this);
         open();
+    }
+
+    /** Says something to the page, from any thread. */
+    private void tell(String js) {
+        runOnUiThread(() -> web.evaluateJavascript(js, null));
     }
 
     @SuppressLint("SetJavaScriptEnabled") // only the app's own page runs here
@@ -179,13 +188,57 @@ public class MainActivity extends Activity {
     // survives the moment you spend in another app sending the invite.
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        shop.owned();
+    }
+
+    @Override
     protected void onDestroy() {
         web.destroy();
         super.onDestroy();
     }
 
-    /** What the page may ask of the phone: the share sheet, and a picture in the gallery. */
+    /** What the page may ask of the phone: the share sheet, a picture in the gallery, the shop and an ad. */
     private class Bridge {
+        @JavascriptInterface
+        public void shop() {
+            runOnUiThread(() -> {
+                shop.start();
+                ads.start();
+            });
+        }
+
+        @JavascriptInterface
+        public void buy(String id) {
+            runOnUiThread(() -> shop.buy(id));
+        }
+
+        @JavascriptInterface
+        public void done(String token) {
+            runOnUiThread(() -> shop.done(token));
+        }
+
+        @JavascriptInterface
+        public boolean adReady() {
+            return ads.ready();
+        }
+
+        @JavascriptInterface
+        public void ad() {
+            runOnUiThread(() -> ads.show(ok -> tell("appAd(" + ok + ")")));
+        }
+
+        @JavascriptInterface
+        public boolean adChoices() {
+            return ads.choices();
+        }
+
+        @JavascriptInterface
+        public void showAdChoices() {
+            runOnUiThread(ads::showChoices);
+        }
+
         @JavascriptInterface
         public void share(String text) {
             Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
