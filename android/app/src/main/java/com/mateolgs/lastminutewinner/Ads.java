@@ -16,7 +16,7 @@ import com.google.android.ump.ConsentInformation;
 import com.google.android.ump.ConsentRequestParameters;
 import com.google.android.ump.UserMessagingPlatform;
 
-/** Ads that the player asks for, in return for a hint or a rewind. There are no others. */
+/** Ads that the player asks for, in return for coins. There are no others. */
 class Ads {
     interface Result {
         void got(boolean reward);

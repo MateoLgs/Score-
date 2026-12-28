@@ -36,7 +36,7 @@ class Shop {
         void run(String js);
     }
 
-    private static final String[] PACKS = {"coins_250", "coins_700", "coins_1600"};
+    private static final String[] PACKS = {"coins_50", "coins_150", "coins_400"};
     private static final String[] PRETEND = {"€0.99", "€2.49", "€4.99"};
     private final Activity activity;
     private final Page page;

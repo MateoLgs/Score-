@@ -8,7 +8,7 @@ android {
         minSdk 26
         targetSdk 36
         versionCode ((System.getenv("VERSION_CODE") ?: "1") as int)
-        versionName "1.1"
+        versionName "1.2"
         // Your own numbers from AdMob go in gradle.properties. Without them the store version simply has no ads.
         def app = findProperty("admob.app") ?: "", unit = findProperty("admob.rewarded") ?: ""
         manifestPlaceholders = [admobApp: app ?: "ca-app-pub-3940256099942544~3347511713"]
