@@ -2718,7 +2718,7 @@ if(window.LMWApp&&!navigator.share)navigator.share=async o=>{LMWApp.share([o.tex
 document.addEventListener('visibilitychange',()=>{try{if(AC)document.hidden?AC.suspend():AC.state==='suspended'&&AC.resume()}catch(e){}});
 if(window.LMWApp&&LMWApp.save)saver={save:({filename,data})=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>LMWApp.save(filename,f.result.split(',')[1])?ok():no();f.onerror=no;f.readAsDataURL(data)})};
 window.appBack=()=>{const seen=b=>b&&b.getClientRects().length>0&&!b.disabled;if(!$('rp').hidden){$('rpx').click();return 1}
- if(!ui.hidden){if($('mp'))return 0;const l=[...ui.querySelectorAll('button')].filter(seen),h=l.find(b=>b.id==='hb');if(h){h.click();return 1}for(const t of['Resume','Back','Cancel','Done','Stop','Stop the duel','Leave','Leave the game','Home','Notebook']){const b=l.find(b=>b.textContent.trim()===t||b.getAttribute('aria-label')===t);if(b){b.click();return 1}}menu();return 1}
+ if(!ui.hidden){if($('mp'))return 0;const l=[...ui.querySelectorAll('button')].filter(seen),h=l.find(b=>b.id==='hb');if(h){h.click();return 1}const has=t=>l.some(b=>b.textContent.trim()===t);for(const t of[...(has('Resume')&&!ol?['All goals','Notebook']:[]),'Resume','Back','Cancel','Done','Stop','Stop the duel','Leave','Leave the game','Home','Notebook']){const b=l.find(b=>b.textContent.trim()===t||b.getAttribute('aria-label')===t);if(b){b.click();return 1}}menu();return 1}
  for(const id of['g2','pause'])if(seen($(id))){$(id).click();if(!ui.hidden)return 1}menu();return 1};
 link();{const h=/^#join-([0-9a-z]{4})$/i.exec(location.hash);if(h)online(h[1].toUpperCase())}
 

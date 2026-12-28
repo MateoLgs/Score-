@@ -31,9 +31,10 @@ console.log("kick-off:", await A.js(UI)); sh(`adb exec-out screencap -p > ${out}
 await A.js("__ev=[]");
 sh("adb shell input swipe 270 876 270 657 700"); await nap(9000); console.log("after the pass:", await A.js("__ev.length"), "touches,", await A.js(UI));
 sh(`adb exec-out screencap -p > ${out}/5-pass.png`);
+await wait(async () => /Now|again|Shoot|shoot/.test(await A.js(UI)), 60); await nap(3000);
 sh("adb shell input swipe 271 876 282 605 700");
-let goal = ""; for (let i = 0; i < 40; i++) { const t = await A.js(UI); if (t !== goal) console.log("  ", t); goal = t; if (i === 12) sh(`adb exec-out screencap -p > ${out}/5-shot.png`); await nap(500); }
-console.log("back button x4:"); for (let i = 0; i < 4; i++) { console.log("  ", await A.js("window.appBack()"), await A.js(UI)); await nap(800); }
+let goal = ""; for (let i = 0; i < 70; i++) { const t = await A.js(UI); if (t !== goal) console.log("  ", t); goal = t; if (i === 12) sh(`adb exec-out screencap -p > ${out}/5-shot.png`); await nap(500); }
+console.log("back button x5:"); for (let i = 0; i < 5; i++) { if ((await A.js(UI)).startsWith("Last Minute")) break; console.log("  ", await A.js("window.appBack()"), await A.js(UI)); await nap(800); }
 // online: the app starts a shootout, a browser joins with the code on the website
 await A.js(btn("Multiplayer")); await nap(1500); await A.js(btn("Play online")); await nap(1500); console.log("online:", await A.js(UI));
 await A.js(btn("Start a shootout"));
