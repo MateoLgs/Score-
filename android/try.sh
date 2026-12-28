@@ -22,11 +22,13 @@ adb shell dumpsys package com.google.android.webview | grep versionName | tee "$
 adb install -r "$APK" || exit 1
 adb logcat -c
 shot(){ adb exec-out screencap -p >"$OUT/$1.png"; }
-at(){ adb shell input tap $((540*$1/100)) $((1200*$2/100)); }
+at(){ adb shell input swipe $((540*$1/100)) $((1200*$2/100)) $((540*$1/100)) $((1200*$2/100)) 90; }
 adb shell am start -W -n $PKG/com.mateolgs.lastminutewinner.MainActivity
 for i in $(seq 1 60); do sleep 5; shot 1-open; [ "$(stat -c %s "$OUT/1-open.png")" -gt 250000 ] && break; done; echo "opened after about $((i*5)) s"
 sleep 30; shot 2-menu
-at 52 69; sleep 25; shot 3-card
+at 52 69; sleep 30; shot 3-card
+# a tap can get lost while this slow machine draws: once more if the page did not turn
+[ $(( $(stat -c %s "$OUT/3-card.png") - $(stat -c %s "$OUT/2-menu.png") )) -gt -40000 ] && { echo 'again'; at 52 69; sleep 30; shot 3-card; }
 at 57 94; sleep 45; shot 4-kick
 adb shell input swipe 270 876 270 657 200; sleep 40; shot 5-pass
 adb shell input swipe 271 876 282 605 180; sleep 45; shot 6-shot
