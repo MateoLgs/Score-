@@ -5,11 +5,13 @@ APK=$1; PKG=com.mateolgs.lastminutewinner.tryout; OUT=$PWD/try; mkdir -p "$OUT"
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
 sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
 IMG="system-images;android-36;google_apis;x86_64"
 yes | sdkmanager --install emulator platform-tools "$IMG" >/dev/null 2>&1
-echo no | avdmanager create avd -n p -k "$IMG" -d pixel_6 --force
+echo no | avdmanager create avd -n p -k "$IMG" -d pixel_6 --force; avdmanager list avd
 emulator -avd p -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 3 >"$OUT/emulator.txt" 2>&1 &
-timeout 420 adb wait-for-device
+sleep 15; kill -0 $! || { cat "$OUT/emulator.txt"; exit 1; }
+timeout 300 adb wait-for-device || { cat "$OUT/emulator.txt"; exit 1; }
 for i in $(seq 1 120); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
 sleep 20
 adb shell settings put global window_animation_scale 0
