@@ -25,14 +25,15 @@ shot(){ adb exec-out screencap -p >"$OUT/$1.png"; }
 at(){ adb shell input tap $((540*$1/100)) $((1200*$2/100)); }
 adb shell am start -W -n $PKG/com.mateolgs.lastminutewinner.MainActivity
 for i in $(seq 1 60); do sleep 5; shot 1-open; [ "$(stat -c %s "$OUT/1-open.png")" -gt 250000 ] && break; done; echo "opened after about $((i*5)) s"
-at 50 79; sleep 25; shot 2-play
-at 50 90; sleep 25; shot 3-next
-adb shell input swipe 270 700 290 420 250; sleep 1; shot 4-swipe; sleep 12; shot 5-later
-adb shell input keyevent BACK; sleep 12; shot 6-back
-adb shell input keyevent BACK; sleep 12; shot 7-back
+sleep 30; shot 2-menu
+at 52 69; sleep 25; shot 3-card
+at 57 94; sleep 45; shot 4-kick
+adb shell input swipe 270 876 270 657 200; sleep 40; shot 5-pass
+adb shell input swipe 271 876 282 605 180; sleep 45; shot 6-shot
+adb shell input keyevent BACK; sleep 20; shot 7-back
 for i in 1 2 3 4 5 6; do adb shell input keyevent BACK; sleep 5; done; shot 8-left
 adb shell dumpsys activity activities | grep -m3 -i "ResumedActivity" | tee "$OUT/top.txt"
-adb shell am start -W -n $PKG/com.mateolgs.lastminutewinner.MainActivity; sleep 20; shot 9-return
+adb shell am start -W -n $PKG/com.mateolgs.lastminutewinner.MainActivity; sleep 25; shot 9-return
 adb logcat -d >"$OUT/log.txt"
 grep -iE "chromium|AndroidRuntime|FATAL|lastminutewinner" "$OUT/log.txt" | tail -60
 ! grep -q "FATAL EXCEPTION" "$OUT/log.txt"
