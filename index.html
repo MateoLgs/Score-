@@ -2504,7 +2504,7 @@ let postMsg='';async function postBoard(){if(!board||!myId||!rec.jn)return;try{a
 // ---------- online: two phones, live. Each phone keeps its own half of the match in the room ("presence"), whole and absolute,
 // so a lost message or a short break in the connection never matters: whoever comes back simply reads where things stand.
 let ol=null,olWant='';
-const OLURL=window.claude&&window.claude.use||!/^https?:$/.test(location.protocol)?'https://mateolgs.github.io/Score-/':location.origin+location.pathname,olNum=(v,a,b,d=0)=>{v=+v;return Number.isFinite(v)?clamp(v,a,b):d},olR=(v,k=1e3)=>Math.round(v*k)/k,olName=t=>String(t||'').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f<>]/g,'').trim().slice(0,10);
+const OLURL=window.claude&&window.claude.use||window.LMWApp||!/^https?:$/.test(location.protocol)?'https://mateolgs.github.io/Score-/':location.origin+location.pathname,olNum=(v,a,b,d=0)=>{v=+v;return Number.isFinite(v)?clamp(v,a,b):d},olR=(v,k=1e3)=>Math.round(v*k)/k,olName=t=>String(t||'').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f<>]/g,'').trim().slice(0,10);
 const olMe=()=>olName(rec.nn||(rec.pn||[])[0])||'Player',olOp=()=>{const t=ol&&ol.on||'Player';return t==='You'?'Them':t};
 const olClean=t=>String(t).toUpperCase().replace(/O/g,'0').replace(/[IY]/g,'1').replace(/[^0-9A-Z]/g,'');
 // a shot and a dive as short lists of numbers, checked on the way in
@@ -2713,6 +2713,13 @@ function loop(t){requestAnimationFrame(loop);if(TN!==wantTurn()||document.docume
  else if(mode==='won'&&wlp)wonPlay(dt);else if(mode==='won'&&ripple)step(dt);if(bd)bdTick(dt);
  const was9=ice;ice=mode==='play'&&!(pk()&&run.pk.auto)&&held&&!pend&&(hold9()||!app&&!(fz>0)&&!settle)&&!over&&!rew&&!duo();if(ice&&!pend&&!marks.length&&run.book!=null&&n===N&&BOOK[run.book].k[0][5]&&BOOK[run.book].k[0][5].au){const V=BOOK[run.book].k[0][5];ice=false;strike(choose([{x:V[0],y:R,z:V[1]},.5,0,'ground']))}const fz9=ice&&!was9,wd=mode==='replay'?(rpOn?dt*rpSpd:0):ice&&!fz9||mode==='pause'?0:mode==='play'&&!held&&!rew?dt*wp9:dt;WT+=wd;swell(dt);moveCam(dt);{const h9=fz9&&me[holder],k9=h9?h9.kt:0;paint(dt,wd);if(h9&&k9>0)h9.kt=k9}quality(dt)}catch(e){if(!loop.err){loop.err=1;console.error(e)}}}
 addEventListener('resize',size);load(7);size();menu();requestAnimationFrame(loop);
+// The Android app: its back button, its share sheet. And everywhere: no sound once the game is out of sight.
+if(window.LMWApp&&!navigator.share)navigator.share=async o=>{LMWApp.share([o.text,o.url].filter(Boolean).join(' '))};
+document.addEventListener('visibilitychange',()=>{try{if(AC)document.hidden?AC.suspend():AC.state==='suspended'&&AC.resume()}catch(e){}});
+if(window.LMWApp&&LMWApp.save)saver={save:({filename,data})=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>LMWApp.save(filename,f.result.split(',')[1])?ok():no();f.onerror=no;f.readAsDataURL(data)})};
+window.appBack=()=>{const seen=b=>b&&b.getClientRects().length>0&&!b.disabled;if(!$('rp').hidden){$('rpx').click();return 1}
+ if(!ui.hidden){if($('mp'))return 0;const l=[...ui.querySelectorAll('button')].filter(seen),h=l.find(b=>b.id==='hb');if(h){h.click();return 1}for(const t of['Resume','Back','Cancel','Done','Stop','Stop the duel','Leave','Leave the game','Home','Notebook']){const b=l.find(b=>b.textContent.trim()===t||b.getAttribute('aria-label')===t);if(b){b.click();return 1}}menu();return 1}
+ for(const id of['g2','pause'])if(seen($(id))){$(id).click();if(!ui.hidden)return 1}menu();return 1};
 link();{const h=/^#join-([0-9a-z]{4})$/i.exec(location.hash);if(h)online(h[1].toUpperCase())}
 
 }}
