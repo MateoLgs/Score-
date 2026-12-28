@@ -64,6 +64,8 @@ public class MainActivity extends Activity {
     private void open() {
         WebViewAssetLoader files = new WebViewAssetLoader.Builder()
                 .addPathHandler("/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
+        // The test version can be looked into from a computer. The store version cannot.
+        WebView.setWebContentsDebuggingEnabled(getPackageName().endsWith(".tryout"));
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#17484A"));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
