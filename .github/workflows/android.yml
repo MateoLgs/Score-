@@ -46,21 +46,3 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: try, path: try }
-
-  # A page with the newest test version, easy to open on a phone.
-  release:
-    needs: [build, try]
-    if: always() && needs.build.result == 'success'
-    runs-on: ubuntu-latest
-    permissions: { contents: write }
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { name: app, path: app }
-      - uses: actions/download-artifact@v4
-        with: { name: try, path: try }
-        continue-on-error: true
-      - env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
-        run: |
-          (cd try 2>/dev/null && zip -qr ../app/try.zip .) || true
-          gh release view test >/dev/null 2>&1 || gh release create test --prerelease --title "Test version" --notes "The newest build. On an Android phone, download the APK and open it. The AAB is the store version before signing."
-          gh release upload test app/* --clobber
