@@ -19,13 +19,21 @@ console.log("app shows:", await A.js(UI));
 console.log("bridge, sharing, vibration, direct connections, storage:", await A.js(`JSON.stringify([typeof LMWApp.share,typeof LMWApp.save,typeof navigator.share,typeof navigator.vibrate,typeof RTCPeerConnection,(()=>{try{localStorage.setItem('t','1');return localStorage.getItem('t')}catch(e){return e.message}})(),isSecureContext,location.href])`));
 console.log("margins:", await A.js(`JSON.stringify([getComputedStyle(document.documentElement).getPropertyValue('--top'),getComputedStyle(document.documentElement).getPropertyValue('--bot'),innerWidth,innerHeight,devicePixelRatio])`));
 console.log("pictures per second here:", await A.js(`new Promise(r=>{let n=0,t=performance.now();const f=()=>{n++;const d=performance.now()-t;d>6000?r((n/d*1000).toFixed(1)):requestAnimationFrame(f)};requestAnimationFrame(f)})`));
+const wait = async (f, s) => { for (let i = 0; i < s * 2; i++) { if (await f()) return true; await nap(500); } return false; };
+// the shop: prices, a pretend purchase, an ad from Google's samples
+await A.js(btn("Play goals")); await nap(2500); await A.js("document.querySelector('#hc').click()"); await nap(6000);
+console.log("shop:", await A.js("document.querySelector('#ui').innerText.replace(/\\s+/g,' ').slice(0,520)")); sh(`adb exec-out screencap -p > ${out}/5-shop.png`);
+console.log("ad ready:", await wait(async () => await A.js("LMWApp.adReady()"), 40));
+await A.js("LMWApp.buy('coins_250')"); await nap(6000); sh(`adb exec-out screencap -p > ${out}/5-shopbuy.png`);
+sh("adb shell input keyevent TAB"); sh("adb shell input keyevent TAB"); sh("adb shell input keyevent ENTER"); await nap(6000); console.log("after buying:", await A.js(UI));
+if (await A.js("LMWApp.adReady()")) { await A.js("LMWApp.ad()"); await nap(25000); sh(`adb exec-out screencap -p > ${out}/5-shopz-ad.png`); sh("adb shell input keyevent BACK"); await nap(8000); console.log("after the ad closed early:", await A.js(UI)); }
+for (let i = 0; i < 5 && !(await A.js(UI)).startsWith("Last Minute"); i++) { await A.js("window.appBack()"); await nap(800); }
 await A.js(`window.__ev=[];for(const k of['pointerdown','pointerup','pointercancel','click','contextmenu'])addEventListener(k,e=>__ev.push(k+' '+Math.round(e.clientX)+','+Math.round(e.clientY)),true)`);
 sh("adb shell input tap 281 828"); await nap(9000);
 console.log("a finger on the first goal:", await A.js("JSON.stringify(__ev)"), "->", await A.js(UI));
 if (!(await A.js(UI)).includes("Kick off")) await A.js(btn("Start here"));
 await nap(3000); sh(`adb exec-out screencap -p > ${out}/3-card.png`); await A.js(btn("Kick off"));
 // swipes of a real finger, at the points where the page asks for them
-const wait = async (f, s) => { for (let i = 0; i < s * 2; i++) { if (await f()) return true; await nap(500); } return false; };
 await wait(async () => /Pass|Swipe|pass/.test(await A.js(UI)), 40); await nap(4000);
 console.log("kick-off:", await A.js(UI)); sh(`adb exec-out screencap -p > ${out}/4-kick.png`);
 await A.js("__ev=[]");
@@ -35,14 +43,6 @@ await wait(async () => /Now|again|Shoot|shoot/.test(await A.js(UI)), 60); await 
 sh("adb shell input swipe 271 876 282 605 700");
 let goal = ""; for (let i = 0; i < 70; i++) { const t = await A.js(UI); if (t !== goal) console.log("  ", t); goal = t; if (i === 12) sh(`adb exec-out screencap -p > ${out}/5-shot.png`); await nap(500); }
 console.log("back button x5:"); for (let i = 0; i < 5; i++) { if ((await A.js(UI)).startsWith("Last Minute")) break; console.log("  ", await A.js("window.appBack()"), await A.js(UI)); await nap(800); }
-// the shop: prices, a pretend purchase, an ad from Google's samples
-await A.js(btn("Play goals")); await nap(2500); await A.js("document.querySelector('#hc').click()"); await nap(6000);
-console.log("shop:", await A.js("document.querySelector('#ui').innerText.replace(/\\s+/g,' ').slice(0,520)")); sh(`adb exec-out screencap -p > ${out}/5-shop.png`);
-console.log("ad ready:", await wait(async () => await A.js("LMWApp.adReady()"), 40));
-await A.js("LMWApp.buy('coins_250')"); await nap(6000); sh(`adb exec-out screencap -p > ${out}/5-shopbuy.png`);
-sh("adb shell input keyevent TAB"); sh("adb shell input keyevent TAB"); sh("adb shell input keyevent ENTER"); await nap(6000); console.log("after buying:", await A.js(UI));
-if (await A.js("LMWApp.adReady()")) { await A.js("LMWApp.ad()"); await nap(25000); sh(`adb exec-out screencap -p > ${out}/5-shopz-ad.png`); sh("adb shell input keyevent BACK"); await nap(8000); console.log("after the ad closed early:", await A.js(UI)); }
-for (let i = 0; i < 5 && !(await A.js(UI)).startsWith("Last Minute"); i++) { await A.js("window.appBack()"); await nap(800); }
 // online: the app starts a shootout, a browser joins with the code on the website
 await A.js(btn("Multiplayer")); await nap(1500); await A.js(btn("Play online")); await nap(1500); console.log("online:", await A.js(UI));
 await A.js(btn("Start a shootout"));
